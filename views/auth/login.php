@@ -91,6 +91,16 @@ include __DIR__ . '/../components/public_navbar.php';
                 class="mt-8 w-full h-12 rounded-full text-white bg-slate-900 hover:bg-slate-800 transition-all font-medium text-sm shadow-sm hover:shadow active:scale-[0.99] cursor-pointer">
                 Sign in to Account
             </button>
+
+            <!-- Authorized Access Notice -->
+            <div class="mt-6 w-full flex items-start gap-2.5 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-left">
+                <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    This login portal is exclusively for <span class="font-medium text-slate-700">Zeppelin Suites residents</span> (tenants &amp; unit owners) and <span class="font-medium text-slate-700">authorized administrators</span>.
+                </p>
+            </div>
         </form>
     </div>
 </main>

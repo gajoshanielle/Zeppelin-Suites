@@ -604,6 +604,12 @@ $inquiries = $inquiries ?? [];
               </tbody>
             </table>
           </div>
+
+          <!-- Pagination -->
+          <div class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 hidden" id="ownerInqPaginationContainer">
+            <p class="text-xs text-slate-500" id="ownerInqPaginationInfo">Showing 0 to 0 of 0 inquiries</p>
+            <div class="flex items-center gap-1" id="ownerInqPaginationControls"></div>
+          </div>
         </div>
         <!-- WHITE CARD END -->
 
@@ -1170,6 +1176,67 @@ $inquiries = $inquiries ?? [];
             }
           });
         });
+
+        // Client-side pagination (15 inquiries per page)
+        function initOwnerInquiryPagination() {
+          const rows = Array.from(document.querySelectorAll('.approval-row'));
+          const itemsPerPage = 15;
+          let currentPage = 1;
+          const container = document.getElementById('ownerInqPaginationContainer');
+          const infoEl = document.getElementById('ownerInqPaginationInfo');
+          const controlsEl = document.getElementById('ownerInqPaginationControls');
+
+          function renderPagination() {
+            const total = rows.length;
+            if (!container || !infoEl || !controlsEl) return;
+
+            if (total === 0) {
+              container.classList.add('hidden');
+              return;
+            }
+            container.classList.remove('hidden');
+
+            const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = Math.min(startIdx + itemsPerPage, total);
+
+            rows.forEach((row, idx) => {
+              row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+            });
+
+            infoEl.textContent = `Showing ${startIdx + 1} to ${endIdx} of ${total} inquiries`;
+
+            let html = '';
+            const prevDisabled = currentPage === 1;
+            html += `<button type="button" data-page="${currentPage - 1}" ${prevDisabled ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-medium border ${prevDisabled ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Previous</button>`;
+
+            for (let p = 1; p <= totalPages; p++) {
+              const active = p === currentPage;
+              html += `<button type="button" data-page="${p}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${active ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">${p}</button>`;
+            }
+
+            const nextDisabled = currentPage === totalPages;
+            html += `<button type="button" data-page="${currentPage + 1}" ${nextDisabled ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-medium border ${nextDisabled ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Next</button>`;
+
+            controlsEl.innerHTML = html;
+            controlsEl.querySelectorAll('button[data-page]:not([disabled])').forEach(btn => {
+              btn.addEventListener('click', () => {
+                currentPage = parseInt(btn.getAttribute('data-page'), 10);
+                renderPagination();
+              });
+            });
+          }
+
+          renderPagination();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initOwnerInquiryPagination);
+        } else {
+          initOwnerInquiryPagination();
+        }
       });
     </script>
 </body>
